@@ -1,0 +1,57 @@
+import camion.*
+import cosas.*
+
+describe "Cargando y descargando cosas" {
+  test "Cargar y descargar cosas" {
+    assert.equals(0, camion.cosas().size()) //verificamos que el camion esta descargado
+    camion.cargar(bumblebee)
+    camion.cargar(knightRider)
+    assert.that(camion.cosas().contains(bumblebee))     //el comion contiene a bumblebee
+    assert.that(camion.cosas().contains(knightRider))   //el camion contiene a knight Rider
+    camion.descargar(bumblebee)
+    assert.that(camion.cosas().contains(knightRider))
+    assert.throwsException({camion.cargar(knightRider)})    //intenta cargar a knight Rider y no puede porque ya esta en el camion
+    assert.throwsException({camion.descargar(bumblebee)})   //intenta descargar a bumblebee y no puede porque no esta en el camion
+  }
+}
+
+describe "Saber si todo peso es par" {
+  test "esPar" {
+    assert.equals(0, camion.cosas().size())
+    arenaAGranel.cambiarPeso(50)    //cambiamos el peso 
+    camion.cargar(bumblebee)
+    camion.cargar(arenaAGranel)
+    assert.that(camion.todoPesoEsPar() )    //todo peso en el camion es par
+  }
+
+  test "la arena no es par"{
+    arenaAGranel.cambiarPeso(51)
+    camion.cargar(arenaAGranel)
+    assert.notThat(camion.todoPesoEsPar())  //el peso de la arena no es par
+  }
+}
+
+describe "Hay alguno que pesa" {
+  test "hay un elemento con el peso buscado" {
+    arenaAGranel.cambiarPeso(50)
+    camion.cargar(bumblebee)
+    camion.cargar(arenaAGranel)
+    assert.that(camion.algoPesa(50))    //el peso de la arena
+    assert.that(camion.algoPesa(800))   //el peso de bumblebee
+    assert.notThat(camion.algoPesa(500))// no hay nada en el camion con ese peso
+  }
+}
+
+describe "Peso y exceso de peso" {
+  test "Saber el peso total del camion" {
+    paqueteDeLadrillos.cambiarCantidadDeLadrillos(300)
+    camion.cargar(paqueteDeLadrillos)
+    camion.cargar(bumblebee)
+    assert.equals(2400, camion.pesoTotalCamion())
+    assert.notThat(camion.estaExcedidoDePeso())     //el camion no esta excedido de peso
+    paqueteDeLadrillos.cambiarCantidadDeLadrillos(400)
+    assert.equals(2600, camion.pesoTotalCamion())
+    assert.that(camion.estaExcedidoDePeso())        //el camion esta excedido de peso
+  }
+}
+
