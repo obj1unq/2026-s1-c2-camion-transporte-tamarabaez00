@@ -4,15 +4,7 @@ object camion {
 	const property cosas = #{}
 	const pesoCamion=1000
 	const pesoMaximo= 2500
-
-	method pesoTotalCamion() {
-	  return pesoCamion + cosas.sum({c => c.peso()})
-	}
-
-	method estaExcedidoDePeso() {
-	  return self.pesoTotalCamion() > pesoMaximo
-	}
-
+	const peligrosidadMaxima= 20 // hasta ahora no se menciono que pued cambiar
 		
 	method cargar(unaCosa) {
 		if(cosas.contains(unaCosa)){
@@ -42,4 +34,29 @@ object camion {
 	method algoPesa(peso) {
 	  return cosas.any({c => c.peso() == peso})
 	}
+
+	method pesoTotalCamion() {
+	  return pesoCamion + cosas.sum({c => c.peso()})
+	}
+
+	method estaExcedidoDePeso() {
+	  return self.pesoTotalCamion() > pesoMaximo
+	}
+
+	method cosaConNivel(nivel) {
+	  return cosas.find({c => c.nivelPeligrosidad() == nivel})
+	}
+
+	method cosasQueSuperanPeligrosidad(nivel) {
+	  return cosas.filter({c => c.nivelPeligrosidad() > nivel})
+	}
+
+	method cosasMasPeligrosasQue(unaCosa) {
+	  return self.cosasQueSuperanPeligrosidad(unaCosa.nivelPeligrosidad())
+	}
+
+	method puedeCircular() {
+	  return (not self.estaExcedidoDePeso()) && cosas.all({c => c.nivelPeligrosidad() < peligrosidadMaxima})
+	}
+
 }

@@ -55,3 +55,72 @@ describe "Peso y exceso de peso" {
   }
 }
 
+describe "Esta el del nivel buscado" {
+  test "Esta el elemento con el nivel buscado" {
+    bumblebee.esRobot(false)    //Es auto
+    bateriaAntiaerea.tieneMisiles(false)    //Esta descargada
+    camion.cargar(bumblebee)
+    camion.cargar(bateriaAntiaerea)
+    camion.cargar(residuosRadiactivos)
+    assert.equals(#{bumblebee,bateriaAntiaerea,residuosRadiactivos}, camion.cosas()) //Verifico que esten las tres cosas
+    assert.equals(bateriaAntiaerea, camion.cosaConNivel(0))     //Encuentra la bateria antiaerea
+    assert.equals(bumblebee, camion.cosaConNivel(15))           //Encuentra a bumblebee
+    assert.equals(residuosRadiactivos, camion.cosaConNivel(200))//Encuentra residuos radioctivos
+    //assert.throwsException(camion.cosaConNivel(30))     //debe romper
+    bumblebee.esRobot(true)     //Ahora es robot
+    assert.equals(bumblebee, camion.cosaConNivel(30))       //Encuentra a bumblebee
+    bateriaAntiaerea.tieneMisiles(true)     //Ahora esta cargada
+    assert.equals(bateriaAntiaerea, camion.cosaConNivel(100))//Encuentra la bateria antiaerea
+  }
+}
+
+describe "Cosas peligrosas" {
+  test "Saber si hay cosas mas peligrosas" {
+    bateriaAntiaerea.tieneMisiles(true)
+    camion.cargar(bateriaAntiaerea)
+    camion.cargar(knightRider)
+    assert.equals(#{bateriaAntiaerea},camion.cosasQueSuperanPeligrosidad(15))   //la peligrosidad de bumblebee es mayor a 15
+    assert.equals(#{bateriaAntiaerea}, camion.cosasMasPeligrosasQue(bumblebee)) //la bateria es mas peligrosa que bumblebee
+    assert.equals(#{bateriaAntiaerea,knightRider}, camion.cosasQueSuperanPeligrosidad(2)) //la peligrosidad de la bateria y knight rider es mayor 2
+    assert.equals(#{bateriaAntiaerea,knightRider}, camion.cosasMasPeligrosasQue(paqueteDeLadrillos)) //la bateria y knight rider son mas peligrosos que paquete de ladrillos
+    assert.equals(#{},  camion.cosasQueSuperanPeligrosidad(200))    //no hay cosa con mayor peligrosidad a 200
+    assert.equals(#{}, camion.cosasMasPeligrosasQue(residuosRadiactivos)) //no hay cosa mas peligrosa que residuos
+  }
+}
+
+describe "Puede circular en ruta" {
+  test "No esta excedido de peso y ninguna carga supera nivel de peligrosidad max" {
+    bumblebee.esRobot(false)
+    camion.cargar(bumblebee)
+    paqueteDeLadrillos.cambiarCantidadDeLadrillos(300)
+    camion.cargar(paqueteDeLadrillos)
+    assert.that(camion.puedeCircular())         //puede circular
+
+    paqueteDeLadrillos.cambiarCantidadDeLadrillos(400)
+    assert.notThat(camion.puedeCircular())      //no puede circular porque esta excedido de peso
+
+    paqueteDeLadrillos.cambiarCantidadDeLadrillos(300)
+    bumblebee.esRobot(true)
+    assert.notThat(camion.puedeCircular())      //no puede circular con bumblebee robot y 300 ladrillos
+  }
+}
+
+describe "Contenedor y embalaje" {
+  test "saber el peso y peligrosidad del contenedor" {
+    assert.equals(100,contenedorPortuario.peso())       //el contenedor pesa 100
+    assert.equals(0, contenedorPortuario.nivelPeligrosidad())   //la peligrosidad es 0
+  }
+
+  test "knight esta embalado" {
+    embalaje.envolver(knightRider)
+    assert.equals(500, embalaje.peso())
+    assert.equals(5, embalaje.nivelPeligrosidad())
+  }
+
+  test "bumblebee auto esta embalado"{
+    bumblebee.esRobot(false)
+    embalaje.envolver(bumblebee)
+    assert.equals(800, embalaje.peso())
+    assert.equals(7.5, embalaje.nivelPeligrosidad())
+  }
+}

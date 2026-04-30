@@ -64,3 +64,32 @@ object residuosRadiactivos {
   method nivelPeligrosidad() { return 200 }
 }
 
+object contenedorPortuario {
+	var peso = 100 
+	const cosasDentro=#{}
+	method peso() {
+	  return peso + cosasDentro.sum({c => c.peso()})
+	}
+
+	method agregrarCosa(unaCosa){
+		cosasDentro.add(unaCosa)
+	}
+
+	method nivelPeligrosidad() {
+	  return if (cosasDentro.isEmpty()) 0 else cosasDentro.map({c=> c.nivelPeligrosidad()}).max()
+	}
+  
+}
+
+object embalaje {
+	var cosaEnvuelta = bumblebee 
+	method envolver(unaCosa) {
+	  cosaEnvuelta= unaCosa
+	}
+  method peso() { return cosaEnvuelta.peso() }
+
+  method nivelPeligrosidad() {
+	return cosaEnvuelta.nivelPeligrosidad() / 2
+  }
+}
+
