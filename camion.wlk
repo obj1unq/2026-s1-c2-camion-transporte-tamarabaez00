@@ -1,10 +1,11 @@
 import cosas.*
+import caminos.*
+import destino.*
 
 object camion {
 	const property cosas = #{}
 	const pesoCamion=1000
 	const pesoMaximo= 2500
-	const peligrosidadMaxima= 20 // hasta ahora no se menciono que pued cambiar
 		
 	method cargar(unaCosa) {
 		if(cosas.contains(unaCosa)){
@@ -27,36 +28,42 @@ object camion {
 	  return cosas.all({c => self.esPar(c.peso()) })	//dentro de esPar() verificamos que cada cosa tengo un peso par
 	}
 
-	method esPar(peso) {
-	  return (peso %2) == 0
+	method esPar(peso) = (peso %2) == 0
+
+	method algoPesa(peso) = cosas.any({c => c.peso() == peso})
+
+	method pesoTotalCamion() = pesoCamion + cosas.sum({c => c.peso()})
+
+	method estaExcedidoDePeso() = self.pesoTotalCamion() > pesoMaximo
+
+	method cosaConNivel(nivel) = cosas.find({c => c.nivelPeligrosidad() == nivel})
+
+	method cosasQueSuperanPeligrosidad(nivel) = cosas.filter({c => c.nivelPeligrosidad() > nivel})
+
+	method cosasMasPeligrosasQue(unaCosa) = self.cosasQueSuperanPeligrosidad(unaCosa.nivelPeligrosidad())
+
+	method puedeCircularEn(camino) = camino.puedePasar(self)
+
+	method tieneCosaConPesoEntre(valorMinimo,valorMaximo) = cosas.any({c => c.peso().between(valorMinimo, valorMaximo)})
+
+	method cosaMasPesada() = if (cosas.isEmpty()) self.error("No hay elementos en el camion") else cosas.max({c => c.peso()})
+
+	method pesoDeLasCosas() = cosas.map({c => c.peso()})
+
+	method totalBultos() = cosas.sum({c=> c.bultos()})
+
+	method sufrirAccidente() {
+	  cosas.forEach({c=> c.reaccionarAlAccidente()})
 	}
 
-	method algoPesa(peso) {
-	  return cosas.any({c => c.peso() == peso})
-	}
-
-	method pesoTotalCamion() {
-	  return pesoCamion + cosas.sum({c => c.peso()})
-	}
-
-	method estaExcedidoDePeso() {
-	  return self.pesoTotalCamion() > pesoMaximo
-	}
-
-	method cosaConNivel(nivel) {
-	  return cosas.find({c => c.nivelPeligrosidad() == nivel})
-	}
-
-	method cosasQueSuperanPeligrosidad(nivel) {
-	  return cosas.filter({c => c.nivelPeligrosidad() > nivel})
-	}
-
-	method cosasMasPeligrosasQue(unaCosa) {
-	  return self.cosasQueSuperanPeligrosidad(unaCosa.nivelPeligrosidad())
-	}
-
-	method puedeCircular() {
-	  return (not self.estaExcedidoDePeso()) && cosas.all({c => c.nivelPeligrosidad() < peligrosidadMaxima})
-	}
+	method transportar(destino, camino) {
+        if (not camino.puedePasar(self)) {
+            self.error("El camion no puede circular por este camino")
+        }
+		
+		destino.recibirCarga(self.cosas())
+        cosas.clear() // El camión queda vacío
+    }
 
 }
+ 
