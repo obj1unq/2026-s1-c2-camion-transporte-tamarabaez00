@@ -73,27 +73,37 @@ object paqueteDeLadrillos {
 }
 
 object bateriaAntiaerea {
-  var tieneMisiles= true
+  var estado= conMisiles
 
-  method peso() {
-	return if (tieneMisiles) 300 else 200
-  }
+  method peso() = estado.peso()
 
-  method nivelPeligrosidad() {
-	return if(tieneMisiles) 100 else 0
-  }
+  method nivelPeligrosidad() = estado.nivelPeligrosidad()
+
+  method tieneMisiles() = (estado == conMisiles)
 
   method tieneMisiles(valor) {
-	tieneMisiles=valor
+    estado = if (valor) conMisiles else sinMisiles
   }
 
-  method tieneMisiles() = tieneMisiles
+  method bultos() = estado.bultos()
 
-  method bultos() {
-	return if (not tieneMisiles) 1 else 2 //Como ya esta inicializado con true puse not
-  }
+  method reaccionarAlAccidente() { estado=sinMisiles }
+}
 
-  method reaccionarAlAccidente() { tieneMisiles=false }
+object conMisiles {
+  method nivelPeligrosidad() = 100
+
+  method peso() = 300
+
+  method bultos() = 2
+}
+
+object sinMisiles {
+  method nivelPeligrosidad() = 0
+
+  method peso() = 200
+
+  method bultos() = 1  
 }
 
 object residuosRadiactivos {
@@ -121,7 +131,7 @@ object contenedorPortuario {
 	}
 
 	method nivelPeligrosidad() {
-	  return if (cosasDentro.isEmpty()) 0 else cosasDentro.map({c=> c.nivelPeligrosidad()}).max()
+	  return if (cosasDentro.isEmpty()) 0 else cosasDentro.max({c => c.nivelPeligrosidad()}).nivelPeligrosidad()
 	}
 
 	method bultos() = 1 + cosasDentro.sum({c => c.bultos()})

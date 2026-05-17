@@ -65,6 +65,7 @@ describe "Esta el del nivel buscado" {
     assert.equals(bumblebee, camion.cosaConNivel(15))           //Encuentra a bumblebee
     assert.equals(residuosRadiactivos, camion.cosaConNivel(200))//Encuentra residuos radioctivos
     //assert.throwsException(camion.cosaConNivel(30))     //debe romper
+    assert.throwsException({ camion.cosaConNivel(30) })
     bumblebee.cambiarModo(robot)    //Ahora es robot
     assert.equals(bumblebee, camion.cosaConNivel(30))       //Encuentra a bumblebee
     bateriaAntiaerea.tieneMisiles(true)     //Ahora esta cargada
